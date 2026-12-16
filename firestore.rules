@@ -1,0 +1,183 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Reusable Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'opsdanaksaleh@gmail.com';
+    }
+
+    function isTeacher() {
+      return isVerified() && exists(/databases/$(database)/documents/teachers/$(request.auth.uid));
+    }
+
+    function isStaff() {
+      return isAdmin() || isTeacher();
+    }
+
+    // Entity Validation Blueprints
+    function isValidAssembly(data) {
+      return data.keys().hasAll(['title', 'dateLabel', 'location', 'isOpen', 'updatedAt', 'updatedBy']) &&
+        data.keys().hasOnly(['title', 'dateLabel', 'location', 'isOpen', 'updatedAt', 'updatedBy']) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        data.dateLabel is string && data.dateLabel.size() >= 3 && data.dateLabel.size() <= 80 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 100 &&
+        data.isOpen is bool &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128;
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll([
+          'assemblyId', 'classId', 'className', 'studentId', 'studentName',
+          'attendeeType', 'attendeeName', 'phoneNumber', 'representativeRelation',
+          'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'assemblyId', 'classId', 'className', 'studentId', 'studentName',
+          'attendeeType', 'attendeeName', 'phoneNumber', 'representativeRelation',
+          'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.assemblyId) && data.assemblyId.size() <= 64 &&
+        isValidId(data.classId) && data.classId.size() <= 64 &&
+        data.className is string && data.className.size() >= 1 && data.className.size() <= 80 &&
+        isValidId(data.studentId) && data.studentId.size() <= 64 &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+        data.attendeeType in ['mama', 'papa', 'diwakilkan'] &&
+        data.attendeeName is string && data.attendeeName.size() >= 2 && data.attendeeName.size() <= 120 &&
+        data.phoneNumber is string && data.phoneNumber.size() >= 8 && data.phoneNumber.size() <= 24 &&
+        data.phoneNumber.matches('^[0-9+\\-\\s()]+$') &&
+        data.representativeRelation is string && data.representativeRelation.size() <= 80 &&
+        (
+          (data.attendeeType == 'diwakilkan' && data.representativeRelation.size() >= 2) ||
+          (data.attendeeType in ['mama', 'papa'] && data.representativeRelation.size() == 0)
+        ) &&
+        data.notes is string && data.notes.size() <= 240 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidTeacher(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'approvedAt', 'approvedBy']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'approvedAt', 'approvedBy']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120 &&
+        data.role == 'teacher' &&
+        data.approvedAt is timestamp &&
+        data.approvedBy is string && data.approvedBy.size() >= 1 && data.approvedBy.size() <= 128;
+    }
+
+    function isValidTeacherRequest(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'status', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120 &&
+        data.status in ['pending', 'approved'] &&
+        data.createdAt is timestamp;
+    }
+
+    // Active Assembly Config
+    match /assemblies/{assemblyId} {
+      allow get: if isValidId(assemblyId);
+      allow list: if isStaff();
+      allow create: if isAdmin() && isValidId(assemblyId) && isValidAssembly(incoming());
+      allow update: if isAdmin() && isValidId(assemblyId) && isValidAssembly(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateLabel', 'location', 'isOpen', 'updatedAt', 'updatedBy']);
+      allow delete: if false;
+    }
+
+    // Parent & Representative Assembly Attendance Records
+    match /attendances/{attendanceId} {
+      allow get: if isStaff() && isValidId(attendanceId);
+      allow list: if isStaff();
+      allow create: if isValidId(attendanceId) &&
+        isValidAttendance(incoming()) &&
+        attendanceId == incoming().assemblyId + '__' + incoming().studentId &&
+        incoming().createdAt == request.time &&
+        (
+          !exists(/databases/$(database)/documents/assemblies/$(incoming().assemblyId)) ||
+          get(/databases/$(database)/documents/assemblies/$(incoming().assemblyId)).data.isOpen == true
+        );
+      allow update: if isStaff() && isValidId(attendanceId) &&
+        isValidAttendance(incoming()) &&
+        incoming().assemblyId == existing().assemblyId &&
+        incoming().classId == existing().classId &&
+        incoming().className == existing().className &&
+        incoming().studentId == existing().studentId &&
+        incoming().studentName == existing().studentName &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'attendeeType', 'attendeeName', 'phoneNumber', 'representativeRelation', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(attendanceId);
+    }
+
+    // Approved Teacher Access Directory
+    match /teachers/{teacherId} {
+      allow get: if isValidId(teacherId) && (isAdmin() || (isVerified() && request.auth.uid == teacherId));
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(teacherId) &&
+        isValidTeacher(incoming()) &&
+        incoming().uid == teacherId &&
+        incoming().approvedAt == request.time &&
+        incoming().approvedBy == request.auth.uid;
+      allow update: if isAdmin() && isValidId(teacherId) &&
+        isValidTeacher(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().approvedAt == existing().approvedAt &&
+        incoming().approvedBy == existing().approvedBy &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role']);
+      allow delete: if isAdmin() && isValidId(teacherId);
+    }
+
+    // Teacher Access Requests
+    match /teacherRequests/{requestId} {
+      allow get: if isValidId(requestId) && (isAdmin() || (isVerified() && request.auth.uid == requestId));
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(requestId) &&
+        requestId == request.auth.uid &&
+        isValidTeacherRequest(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(requestId) &&
+        isValidTeacherRequest(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().displayName == existing().displayName &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+  }
+}

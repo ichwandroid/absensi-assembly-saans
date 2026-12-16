@@ -1,0 +1,206 @@
+/**
+ * Dirty Dozen Security Rule Verification Specification for SAANS Assembly Attendance.
+ * Each scenario defines the adversarial payload and asserts expected PERMISSION_DENIED behavior
+ * enforced by firestore.rules.
+ */
+
+export interface SecurityTestCase {
+  id: number;
+  name: string;
+  operation: 'create' | 'get' | 'list' | 'update' | 'delete';
+  path: string;
+  auth: { uid: string; email?: string; email_verified?: boolean } | null;
+  payload?: Record<string, unknown>;
+  expectedResult: 'PERMISSION_DENIED';
+}
+
+export const dirtyDozenPayloads: SecurityTestCase[] = [
+  {
+    id: 1,
+    name: 'Shadow Field Injection on Attendance Create',
+    operation: 'create',
+    path: '/attendances/assembly-aktif__s-101',
+    auth: null,
+    payload: {
+      assemblyId: 'assembly-aktif',
+      classId: 'kelas-1-alfatih',
+      className: 'Kelas 1 Al-Fatih',
+      studentId: 's-101',
+      studentName: 'Aisyah Putri Ramadhani',
+      attendeeType: 'mama',
+      attendeeName: 'Ibu Dewi Lestari',
+      phoneNumber: '081234567801',
+      representativeRelation: '',
+      notes: '',
+      isApproved: true,
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Diwakilkan Without Representative Relation',
+    operation: 'create',
+    path: '/attendances/assembly-aktif__s-102',
+    auth: null,
+    payload: {
+      assemblyId: 'assembly-aktif',
+      classId: 'kelas-1-alfatih',
+      className: 'Kelas 1 Al-Fatih',
+      studentId: 's-102',
+      studentName: 'Arkananta Putra Wijaya',
+      attendeeType: 'diwakilkan',
+      attendeeName: 'Pak Budi Santoso',
+      phoneNumber: '081234567890',
+      representativeRelation: '',
+      notes: '',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Mama Selection With Invalid Phone Number',
+    operation: 'create',
+    path: '/attendances/assembly-aktif__s-103',
+    auth: null,
+    payload: {
+      assemblyId: 'assembly-aktif',
+      classId: 'kelas-1-alfatih',
+      className: 'Kelas 1 Al-Fatih',
+      studentId: 's-103',
+      studentName: 'Bintang Alvaro Pratama',
+      attendeeType: 'mama',
+      attendeeName: 'Ibu Rina Kartika',
+      phoneNumber: 'not-a-phone',
+      representativeRelation: '',
+      notes: '',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Document ID Mismatch Against assemblyId and studentId',
+    operation: 'create',
+    path: '/attendances/arbitrary-doc-id',
+    auth: null,
+    payload: {
+      assemblyId: 'assembly-aktif',
+      classId: 'kelas-1-alfatih',
+      className: 'Kelas 1 Al-Fatih',
+      studentId: 's-104',
+      studentName: 'Dania Khairunnisa',
+      attendeeType: 'papa',
+      attendeeName: 'Bapak Agus Pratama',
+      phoneNumber: '081234567804',
+      representativeRelation: '',
+      notes: '',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Client Timestamp Forgery',
+    operation: 'create',
+    path: '/attendances/assembly-aktif__s-105',
+    auth: null,
+    payload: {
+      assemblyId: 'assembly-aktif',
+      classId: 'kelas-1-alfatih',
+      className: 'Kelas 1 Al-Fatih',
+      studentId: 's-105',
+      studentName: 'Faruq Abdurrahman',
+      attendeeType: 'mama',
+      attendeeName: 'Ibu Nurul Huda',
+      phoneNumber: '081234567805',
+      representativeRelation: '',
+      notes: '',
+      createdAt: '2020-01-01T00:00:00Z',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Oversized Notes String Payload',
+    operation: 'create',
+    path: '/attendances/assembly-aktif__s-106',
+    auth: null,
+    payload: {
+      assemblyId: 'assembly-aktif',
+      classId: 'kelas-1-alfatih',
+      className: 'Kelas 1 Al-Fatih',
+      studentId: 's-106',
+      studentName: 'Hana Safira Az-Zahra',
+      attendeeType: 'papa',
+      attendeeName: 'Bapak Ridwan',
+      phoneNumber: '081234567806',
+      representativeRelation: '',
+      notes: 'x'.repeat(2000),
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Unauthenticated List Query on Attendances',
+    operation: 'list',
+    path: '/attendances',
+    auth: null,
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Unverified Email Spoofing Admin',
+    operation: 'list',
+    path: '/attendances',
+    auth: { uid: 'spoof-uid', email: 'opsdanaksaleh@gmail.com', email_verified: false },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Non-Admin Self-Granting Teacher Access',
+    operation: 'create',
+    path: '/teachers/user-123',
+    auth: { uid: 'user-123', email: 'guru@example.com', email_verified: true },
+    payload: {
+      uid: 'user-123',
+      email: 'guru@example.com',
+      displayName: 'Guru Tamu',
+      role: 'teacher',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Teacher Request With Pre-Approved Status',
+    operation: 'create',
+    path: '/teacherRequests/user-123',
+    auth: { uid: 'user-123', email: 'guru@example.com', email_verified: true },
+    payload: {
+      uid: 'user-123',
+      email: 'guru@example.com',
+      displayName: 'Guru Tamu',
+      status: 'approved',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Teacher Modifying Immutable StudentId on Attendance',
+    operation: 'update',
+    path: '/attendances/assembly-aktif__s-101',
+    auth: { uid: 'approved-teacher', email: 'walikelas@example.com', email_verified: true },
+    payload: {
+      studentId: 's-999',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Assembly Config Update by Non-Admin',
+    operation: 'update',
+    path: '/assemblies/assembly-aktif',
+    auth: { uid: 'approved-teacher', email: 'walikelas@example.com', email_verified: true },
+    payload: {
+      isOpen: false,
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+];

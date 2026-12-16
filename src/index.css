@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "WeghorstItalic";
+  src: local("WeghorstItalic"),
+       local("Weghorst Italic"),
+       url("/fonts/WeghorstItalic.woff2") format("woff2"),
+       url("/fonts/WeghorstItalic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@layer base {
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-saans {
+  font-family: "WeghorstItalic", "Playfair Display", Georgia, serif;
+  font-style: italic;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only-area {
+    box-shadow: none !important;
+    border: 1px solid #d6d3d1 !important;
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "Assembly": {
+      "title": "Assembly",
+      "description": "Active school assembly session configuration managed by teachers/admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Name of the assembly event",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Human-readable assembly date",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "location": {
+          "type": "string",
+          "description": "Assembly venue inside Sekolah Alam Anak Saleh",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "isOpen": {
+          "type": "boolean",
+          "description": "Whether QR attendance submission is open"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when configuration was updated"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin/teacher who updated the assembly",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["title", "dateLabel", "location", "isOpen", "updatedAt", "updatedBy"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Parent or representative attendance record for a student during a specific assembly.",
+      "type": "object",
+      "properties": {
+        "assemblyId": {
+          "type": "string",
+          "description": "Assembly event identifier",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "classId": {
+          "type": "string",
+          "description": "Class identifier from students.json",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "className": {
+          "type": "string",
+          "description": "Class display name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Student identifier from students.json",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student full name",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "attendeeType": {
+          "type": "string",
+          "description": "Who attended the assembly",
+          "enum": ["mama", "papa", "diwakilkan"]
+        },
+        "attendeeName": {
+          "type": "string",
+          "description": "Full name of Mama, Papa, or Representative attending",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Active phone number of the attending parent or representative",
+          "pattern": "^[0-9+\\-\\s()]+$",
+          "minLength": 8,
+          "maxLength": 24
+        },
+        "representativeRelation": {
+          "type": "string",
+          "description": "Relationship to student when attendeeType is diwakilkan",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional note from teacher",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of check-in"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "assemblyId",
+        "classId",
+        "className",
+        "studentId",
+        "studentName",
+        "attendeeType",
+        "attendeeName",
+        "phoneNumber",
+        "representativeRelation",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TeacherAccess": {
+      "title": "TeacherAccess",
+      "description": "Authorized teacher account allowed to view assembly attendance recap.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the teacher",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google email of the teacher",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Teacher display name",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Role level",
+          "enum": ["teacher"]
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when access was granted"
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "UID of admin who granted access",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "approvedAt", "approvedBy"]
+    },
+    "TeacherRequest": {
+      "title": "TeacherRequest",
+      "description": "Pending access request submitted by a signed-in teacher awaiting admin approval.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of requester",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google email of requester",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of requester",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "Request status",
+          "enum": ["pending", "approved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when requested"
+        }
+      },
+      "required": ["uid", "email", "displayName", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/assemblies/{assemblyId}": {
+      "schema": {
+        "$ref": "#/entities/Assembly"
+      },
+      "description": "Active and past assembly configurations."
+    },
+    "/attendances/{attendanceId}": {
+      "schema": {
+        "$ref": "#/entities/Attendance"
+      },
+      "description": "Parent/representative attendance check-ins keyed by {assemblyId}__{studentId}."
+    },
+    "/teachers/{teacherId}": {
+      "schema": {
+        "$ref": "#/entities/TeacherAccess"
+      },
+      "description": "Authorized teachers granted access to the recap dashboard."
+    },
+    "/teacherRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/TeacherRequest"
+      },
+      "description": "Requests from teachers seeking access to the recap dashboard."
+    }
+  }
+}

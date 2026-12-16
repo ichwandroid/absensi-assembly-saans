@@ -1,0 +1,99 @@
+{
+  "schoolName": "Sekolah Alam Anak Saleh",
+  "schoolShortName": "SAANS",
+  "academicYear": "2026/2027",
+  "defaultAssembly": {
+    "id": "assembly-aktif",
+    "title": "Assembly Semester Ganjil 2026",
+    "dateLabel": "Sabtu, 19 Desember 2026",
+    "location": "Pendopo Utama Sekolah Alam Anak Saleh"
+  },
+  "classes": [
+    {
+      "id": "kelas-1-alfatih",
+      "name": "Kelas 1 Al-Fatih",
+      "level": "Kelas 1",
+      "homeroomTeacher": "Ustadzah Rahma Hidayati, S.Pd.",
+      "students": [
+        { "id": "s-101", "name": "Aisyah Putri Ramadhani", "nis": "260101", "mamaName": "Ibu Dewi Anggraini", "mamaPhone": "081234560101", "papaName": "Bapak Aditya Ramadhan", "papaPhone": "081334560101" },
+        { "id": "s-102", "name": "Arkananta Putra Wijaya", "nis": "260102", "mamaName": "Ibu Sari Kusuma", "mamaPhone": "081234560102", "papaName": "Bapak Bagus Wijaya", "papaPhone": "081334560102" },
+        { "id": "s-103", "name": "Bintang Alvaro Pratama", "nis": "260103", "mamaName": "Ibu Maya Lestari", "mamaPhone": "081234560103", "papaName": "Bapak Eko Pratama", "papaPhone": "081334560103" },
+        { "id": "s-104", "name": "Dania Khairunnisa", "nis": "260104", "mamaName": "Ibu Nurul Azizah", "mamaPhone": "081234560104", "papaName": "Bapak Wahyu Hidayat", "papaPhone": "081334560104" },
+        { "id": "s-105", "name": "Faruq Abdurrahman", "nis": "260105", "mamaName": "Ibu Aminah Zahra", "mamaPhone": "081234560105", "papaName": "Bapak Lukman Hakim", "papaPhone": "081334560105" },
+        { "id": "s-106", "name": "Hana Safira Az-Zahra", "nis": "260106", "mamaName": "Ibu Rina Kartika", "mamaPhone": "081234560106", "papaName": "Bapak Hendra Saputra", "papaPhone": "081334560106" },
+        { "id": "s-107", "name": "Zaidan Hakim Maulana", "nis": "260107", "mamaName": "Ibu Fitriani Rahma", "mamaPhone": "081234560107", "papaName": "Bapak Ridwan Maulana", "papaPhone": "081334560107" }
+      ]
+    },
+    {
+      "id": "kelas-2-arrahman",
+      "name": "Kelas 2 Ar-Rahman",
+      "level": "Kelas 2",
+      "homeroomTeacher": "Ustadz Fajar Nugroho, S.Pd.",
+      "students": [
+        { "id": "s-201", "name": "Aqila Zahra Salsabila", "nis": "250201", "mamaName": "Ibu Indah Permata", "mamaPhone": "081234560201", "papaName": "Bapak Dimas Prasetyo", "papaPhone": "081334560201" },
+        { "id": "s-202", "name": "Danish Rayyan Alfarizi", "nis": "250202", "mamaName": "Ibu Nadia Safitri", "mamaPhone": "081234560202", "papaName": "Bapak Rizal Alfarizi", "papaPhone": "081334560202" },
+        { "id": "s-203", "name": "Gibran Malik Ibrahim", "nis": "250203", "mamaName": "Ibu Kartini Wulandari", "mamaPhone": "081234560203", "papaName": "Bapak Arifin Ibrahim", "papaPhone": "081334560203" },
+        { "id": "s-204", "name": "Keyla Humaira Putri", "nis": "250204", "mamaName": "Ibu Ratna Kumala", "mamaPhone": "081234560204", "papaName": "Bapak Surya Darma", "papaPhone": "081334560204" },
+        { "id": "s-205", "name": "Muhammad Fatih Al-Ghazali", "nis": "250205", "mamaName": "Ibu Halimah Tusadiah", "mamaPhone": "081234560205", "papaName": "Bapak Yusuf Al-Ghazali", "papaPhone": "081334560205" },
+        { "id": "s-206", "name": "Nadia Azzahra Kusuma", "nis": "250206", "mamaName": "Ibu Putri Maharani", "mamaPhone": "081234560206", "papaName": "Bapak Andi Kusuma", "papaPhone": "081334560206" },
+        { "id": "s-207", "name": "Raka Aditya Saputra", "nis": "250207", "mamaName": "Ibu Yulia Ningsih", "mamaPhone": "081234560207", "papaName": "Bapak Budi Saputra", "papaPhone": "081334560207" }
+      ]
+    },
+    {
+      "id": "kelas-3-almulk",
+      "name": "Kelas 3 Al-Mulk",
+      "level": "Kelas 3",
+      "homeroomTeacher": "Ustadzah Siti Aminah, S.Pd.",
+      "students": [
+        { "id": "s-301", "name": "Althafurrahman Zaki", "nis": "240301", "mamaName": "Ibu Rahmawati", "mamaPhone": "081234560301", "papaName": "Bapak Taufiq Rahman", "papaPhone": "081334560301" },
+        { "id": "s-302", "name": "Bilqis Naira Syifa", "nis": "240302", "mamaName": "Ibu Dian Puspita", "mamaPhone": "081234560302", "papaName": "Bapak Agus Salim", "papaPhone": "081334560302" },
+        { "id": "s-303", "name": "Dzaky Haris Kurniawan", "nis": "240303", "mamaName": "Ibu Lestari Handayani", "mamaPhone": "081234560303", "papaName": "Bapak Joko Kurniawan", "papaPhone": "081334560303" },
+        { "id": "s-304", "name": "Fathiya Nurul Izzah", "nis": "240304", "mamaName": "Ibu Aulia Rahmah", "mamaPhone": "081234560304", "papaName": "Bapak Irfan Maulana", "papaPhone": "081334560304" },
+        { "id": "s-305", "name": "Kenzo Rafa Ramadhan", "nis": "240305", "mamaName": "Ibu Melati Sari", "mamaPhone": "081234560305", "papaName": "Bapak Denny Ramadhan", "papaPhone": "081334560305" },
+        { "id": "s-306", "name": "Qonita Maryam", "nis": "240306", "mamaName": "Ibu Khadijah Hasan", "mamaPhone": "081234560306", "papaName": "Bapak Ahmad Fauzan", "papaPhone": "081334560306" }
+      ]
+    },
+    {
+      "id": "kelas-4-alkahfi",
+      "name": "Kelas 4 Al-Kahfi",
+      "level": "Kelas 4",
+      "homeroomTeacher": "Ustadz Hendra Setiawan, S.Si.",
+      "students": [
+        { "id": "s-401", "name": "Ammar Yasir Al-Faruq", "nis": "230401", "mamaName": "Ibu Maryam Jamilah", "mamaPhone": "081234560401", "papaName": "Bapak Umar Al-Faruq", "papaPhone": "081334560401" },
+        { "id": "s-402", "name": "Cinta Ayudia Lestari", "nis": "230402", "mamaName": "Ibu Shinta Dewi", "mamaPhone": "081234560402", "papaName": "Bapak Bambang Lestari", "papaPhone": "081334560402" },
+        { "id": "s-403", "name": "Haidar Ali Nusantara", "nis": "230403", "mamaName": "Ibu Laila Majnun", "mamaPhone": "081234560403", "papaName": "Bapak Ali Nusantara", "papaPhone": "081334560403" },
+        { "id": "s-404", "name": "Khadijah Aulia Rahman", "nis": "230404", "mamaName": "Ibu Fatimah Az-Zahra", "mamaPhone": "081234560404", "papaName": "Bapak Habibie Rahman", "papaPhone": "081334560404" },
+        { "id": "s-405", "name": "Naufal Dzulfikar", "nis": "230405", "mamaName": "Ibu Dina Mariana", "mamaPhone": "081234560405", "papaName": "Bapak Fajar Dzulfikar", "papaPhone": "081334560405" },
+        { "id": "s-406", "name": "Salma Fauziyyah", "nis": "230406", "mamaName": "Ibu Hana Pratiwi", "mamaPhone": "081234560406", "papaName": "Bapak Ilham Fauzi", "papaPhone": "081334560406" }
+      ]
+    },
+    {
+      "id": "kelas-5-luqman",
+      "name": "Kelas 5 Luqman",
+      "level": "Kelas 5",
+      "homeroomTeacher": "Ustadzah Nurul Khasanah, S.Pd.",
+      "students": [
+        { "id": "s-501", "name": "Abdurrahman Rasyid", "nis": "220501", "mamaName": "Ibu Zainab Putri", "mamaPhone": "081234560501", "papaName": "Bapak Rasyid Ridho", "papaPhone": "081334560501" },
+        { "id": "s-502", "name": "Clarissa Zahira Putri", "nis": "220502", "mamaName": "Ibu Anita Wijaya", "mamaPhone": "081234560502", "papaName": "Bapak Kevin Santoso", "papaPhone": "081334560502" },
+        { "id": "s-503", "name": "Fakhri Azmi Santoso", "nis": "220503", "mamaName": "Ibu Wati Susilawati", "mamaPhone": "081234560503", "papaName": "Bapak Teguh Santoso", "papaPhone": "081334560503" },
+        { "id": "s-504", "name": "Nayla Salsabila", "nis": "220504", "mamaName": "Ibu Nita Kusuma", "mamaPhone": "081234560504", "papaName": "Bapak Eko Prasetyo", "papaPhone": "081334560504" },
+        { "id": "s-505", "name": "Rafiqi Akbar Pratama", "nis": "220505", "mamaName": "Ibu Susi Handayani", "mamaPhone": "081234560505", "papaName": "Bapak Akbar Pratama", "papaPhone": "081334560505" },
+        { "id": "s-506", "name": "Tsabita Aqila Putri", "nis": "220506", "mamaName": "Ibu Rini Anggraini", "mamaPhone": "081234560506", "papaName": "Bapak Bayu Nugroho", "papaPhone": "081334560506" }
+      ]
+    },
+    {
+      "id": "kelas-6-ibnusina",
+      "name": "Kelas 6 Ibnu Sina",
+      "level": "Kelas 6",
+      "homeroomTeacher": "Ustadz Ahmad Fauzi, M.Pd.",
+      "students": [
+        { "id": "s-601", "name": "Alifia Rahma Dewi", "nis": "210601", "mamaName": "Ibu Dewi Sartika", "mamaPhone": "081234560601", "papaName": "Bapak Anton Sujarwo", "papaPhone": "081334560601" },
+        { "id": "s-602", "name": "Daffa Rizky Permana", "nis": "210602", "mamaName": "Ibu Eka Wulandari", "mamaPhone": "081234560602", "papaName": "Bapak Rizky Permana", "papaPhone": "081334560602" },
+        { "id": "s-603", "name": "Hanif Mujahid", "nis": "210603", "mamaName": "Ibu Sulastri", "mamaPhone": "081234560603", "papaName": "Bapak Mujahid Anwar", "papaPhone": "081334560603" },
+        { "id": "s-604", "name": "Mahira Qisya Putri", "nis": "210604", "mamaName": "Ibu Novianti", "mamaPhone": "081234560604", "papaName": "Bapak Heru Wibowo", "papaPhone": "081334560604" },
+        { "id": "s-605", "name": "Syafiq Ibrahim", "nis": "210605", "mamaName": "Ibu Farah Diba", "mamaPhone": "081234560605", "papaName": "Bapak Ibrahim Malik", "papaPhone": "081334560605" },
+        { "id": "s-606", "name": "Zahra Kamilah", "nis": "210606", "mamaName": "Ibu Yunita Sari", "mamaPhone": "081234560606", "papaName": "Bapak Kamaluddin", "papaPhone": "081334560606" }
+      ]
+    }
+  ]
+}
