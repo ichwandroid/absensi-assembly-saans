@@ -134,10 +134,29 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
   }, [assembly.id]);
 
   useEffect(() => {
-    if (initialClassId && roster.classes.some((c) => c.id === initialClassId)) {
-      setSelectedClassId(initialClassId);
+    if (!initialClassId) return;
+    const exactRombel = roster.classes.find((c) => c.id === initialClassId);
+    if (exactRombel) {
+      setSelectedClassId(exactRombel.id);
     }
   }, [initialClassId, roster.classes]);
+
+  const initialLevel = useMemo(() => {
+    if (!initialClassId) return '';
+    const exactRombel = roster.classes.find((c) => c.id === initialClassId);
+    if (exactRombel) {
+      return exactRombel.level.match(/\d+/)?.[0] || '';
+    }
+    return /^\d+$/.test(initialClassId) ? initialClassId : '';
+  }, [initialClassId, roster.classes]);
+
+  const availableRombels = useMemo(() => {
+    if (!initialLevel) return roster.classes;
+    return roster.classes.filter((cls) => {
+      const level = cls.level.match(/\d+/)?.[0] || '';
+      return level === initialLevel;
+    });
+  }, [initialLevel, roster.classes]);
 
   const selectedClass: SchoolClass | undefined = useMemo(
     () => roster.classes.find((c) => c.id === selectedClassId),
@@ -149,7 +168,10 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
     const q = studentQuery.trim().toLowerCase();
     if (!q) return selectedClass.students;
     return selectedClass.students.filter(
-      (s) => s.name.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q)
+      (s) =>
+        (s.fullName || s.name).toLowerCase().includes(q) ||
+        s.nis.toLowerCase().includes(q) ||
+        (s.nisn || '').toLowerCase().includes(q)
     );
   }, [selectedClass, studentQuery]);
 
@@ -364,7 +386,7 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
               <span>TA {roster.academicYear}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 text-balance">
-              Presensi Orang Tua Assembly
+              Presensi Wali Murid Assembly
             </h1>
             <p className="text-sm text-stone-600 leading-relaxed">
               Silakan lengkapi seluruh kolom wajib di bawah ini setelah memindai QR Code di pintu
@@ -440,7 +462,9 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
             <div className="flex items-baseline justify-between gap-4">
               <div>
                 <p className="text-xs font-medium text-emerald-800">Langkah 1 · Wajib diisi</p>
-                <h2 className="text-lg font-bold text-stone-900">Pilih Kelas Ananda</h2>
+                <h2 className="text-lg font-bold text-stone-900">
+                  {initialLevel ? `Pilih Rombel Kelas ${initialLevel}` : 'Pilih Rombel Ananda'}
+                </h2>
               </div>
               {selectedClass && (
                 <span className="text-xs text-stone-500">
@@ -449,9 +473,9 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
               )}
             </div>
 
-            {roster.classes.length <= 12 ? (
+            {availableRombels.length <= 12 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                {roster.classes.map((cls) => {
+                {availableRombels.map((cls) => {
                   const isSelected = cls.id === selectedClassId;
                   return (
                     <button
@@ -465,7 +489,9 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
                       }`}
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate">{cls.name}</p>
+                        <p className="text-sm font-semibold truncate">
+                          {cls.level} · Rombel {cls.rombel || cls.name}
+                        </p>
                         <p
                           className={`text-xs truncate mt-0.5 ${
                             isSelected ? 'text-emerald-100' : 'text-stone-500'
@@ -491,9 +517,9 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
                 className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-stone-300 bg-white text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
               >
                 <option value="">-- Pilih Kelas --</option>
-                {roster.classes.map((cls) => (
+                {availableRombels.map((cls) => (
                   <option key={cls.id} value={cls.id}>
-                    {cls.name} ({cls.homeroomTeacher})
+                    {cls.level} · Rombel {cls.rombel || cls.name}
                   </option>
                 ))}
               </select>
@@ -548,9 +574,17 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
                       }`}
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate">{student.name}</p>
+                        <p className="text-sm font-semibold truncate">
+                          {student.fullName || student.name}
+                        </p>
                         <div className="flex items-center gap-2 text-xs text-stone-500 mt-0.5">
                           <span className="font-mono-tabular">NIS {student.nis}</span>
+                          {student.nisn && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono-tabular">NISN {student.nisn}</span>
+                            </>
+                          )}
                           {alreadySubmitted && (
                             <>
                               <span aria-hidden="true">·</span>
@@ -596,7 +630,7 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
               <p className="text-xs font-medium text-emerald-800">Langkah 3 · Wajib diisi</p>
               <h2 className="text-lg font-bold text-stone-900">Validasi Siapa yang Hadir</h2>
               <p className="text-xs text-stone-500 mt-0.5">
-                Pilih pihak yang hadir. Nama orang tua dan nomor HP akan terisi otomatis jika
+                Pilih pihak yang hadir. Nama wali murid dan nomor HP akan terisi otomatis jika
                 tersedia di data sekolah dan dapat diedit bila ada perbaikan.
               </p>
             </div>

@@ -4,8 +4,7 @@
   font-family: "WeghorstItalic";
   src: local("WeghorstItalic"),
        local("Weghorst Italic"),
-       url("/fonts/WeghorstItalic.woff2") format("woff2"),
-       url("/fonts/WeghorstItalic.ttf") format("truetype");
+       url("/fonts/Weghorst-Italic.otf") format("opentype");
   font-style: italic;
   font-weight: 400 700;
   font-display: swap;

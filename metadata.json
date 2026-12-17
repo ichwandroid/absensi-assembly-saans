@@ -1,6 +1,6 @@
 {
   "name": "SAANS Assembly Attendance",
-  "description": "Aplikasi pencatatan kehadiran orang tua saat Assembly di Sekolah Alam Anak Saleh (SAANS) berbasis QR Code dan rekapitulasi guru.",
+  "description": "Aplikasi pencatatan kehadiran wali murid saat Assembly di Sekolah Alam Anak Saleh (SAANS) berbasis QR Code dan rekapitulasi guru.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

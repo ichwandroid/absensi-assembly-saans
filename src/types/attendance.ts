@@ -4,6 +4,9 @@ export interface Student {
   id: string;
   name: string;
   nis: string;
+  nisn?: string;
+  parentName?: string;
+  fullName?: string;
   mamaName?: string;
   mamaPhone?: string;
   papaName?: string;
@@ -14,6 +17,7 @@ export interface SchoolClass {
   id: string;
   name: string;
   level: string;
+  rombel?: string;
   homeroomTeacher: string;
   students: Student[];
 }

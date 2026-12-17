@@ -13,18 +13,29 @@ export const QrCodeStation: React.FC<QrCodeStationProps> = ({ roster, assembly }
   const [copied, setCopied] = useState<boolean>(false);
   const canvasWrapperRef = useRef<HTMLDivElement | null>(null);
 
-  const selectedClass = useMemo(
-    () => roster.classes.find((c) => c.id === selectedClassFilter),
-    [roster.classes, selectedClassFilter]
+  const levels = useMemo(() => {
+    const uniqueLevels = new Set<string>();
+    for (const cls of roster.classes) {
+      const level = cls.level.match(/\d+/)?.[0] || cls.level.trim();
+      if (level) uniqueLevels.add(level);
+    }
+    return Array.from(uniqueLevels).sort(
+      (a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10)
+    );
+  }, [roster.classes]);
+
+  const selectedLevel = useMemo(
+    () => (selectedClassFilter === 'all' ? '' : selectedClassFilter),
+    [selectedClassFilter]
   );
 
   const qrTargetUrl = useMemo(() => {
     const baseUrl = window.location.origin;
-    if (selectedClassFilter === 'all') {
+    if (!selectedLevel) {
       return baseUrl;
     }
-    return `${baseUrl}/?kelas=${encodeURIComponent(selectedClassFilter)}`;
-  }, [selectedClassFilter]);
+    return `${baseUrl}/?kelas=${encodeURIComponent(selectedLevel)}`;
+  }, [selectedLevel]);
 
   const handleCopyUrl = async () => {
     try {
@@ -80,15 +91,15 @@ export const QrCodeStation: React.FC<QrCodeStationProps> = ({ roster, assembly }
               className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
             >
               <option value="all">Semua Kelas (QR Utama Sekolah)</option>
-              {roster.classes.map((cls) => (
-                <option key={cls.id} value={cls.id}>
-                  Otomatis Pilih: {cls.name}
+              {levels.map((level) => (
+                <option key={level} value={level}>
+                  Kelas {level}
                 </option>
               ))}
             </select>
             <p className="text-xs text-stone-500">
-              Pilih &ldquo;Semua Kelas&rdquo; untuk satu QR umum, atau pilih kelas tertentu untuk
-              meja registrasi per kelas.
+              Pilih satu kelas untuk mendapatkan enam QR per level 1–6. Setelah pemindaian,
+              wali murid memilih rombel sendiri.
             </p>
           </div>
 
@@ -147,9 +158,9 @@ export const QrCodeStation: React.FC<QrCodeStationProps> = ({ roster, assembly }
             <p className="text-xs text-stone-600">
               {assembly.dateLabel} · {assembly.location}
             </p>
-            {selectedClass && (
+            {selectedLevel && (
               <p className="text-sm font-semibold text-emerald-800 pt-1">
-                Khusus {selectedClass.name}
+                Kelas {selectedLevel}
               </p>
             )}
           </div>
@@ -182,7 +193,7 @@ export const QrCodeStation: React.FC<QrCodeStationProps> = ({ roster, assembly }
             <p className="text-xs font-bold text-stone-800">Cara Mengisi Kehadiran:</p>
             <ol className="text-xs text-stone-600 space-y-1">
               <li>1. Arahkan kamera HP / pemindai QR ke kode di atas.</li>
-              <li>2. Pilih kelas dan nama siswa ananda.</li>
+              <li>2. Pilih rombel dan nama siswa ananda.</li>
               <li>3. Konfirmasi kehadiran (Mama, Papa, atau Diwakilkan) lalu kirim.</li>
             </ol>
           </div>

@@ -277,8 +277,10 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
 
       if (q) {
         const matchesStudent =
-          row.student.name.toLowerCase().includes(q) ||
+          (row.student.fullName || row.student.name).toLowerCase().includes(q) ||
           row.student.nis.toLowerCase().includes(q) ||
+          (row.student.nisn || '').toLowerCase().includes(q) ||
+          (row.student.parentName || '').toLowerCase().includes(q) ||
           row.classItem.name.toLowerCase().includes(q);
         const matchesAttendee =
           row.record?.attendeeName.toLowerCase().includes(q) ||
@@ -442,7 +444,9 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
   const handleExportCsv = () => {
     const header = [
       'NIS',
+      'NISN',
       'Nama Siswa',
+      'Nama Wali Murid',
       'Kelas',
       'Wali Kelas',
       'Status Kehadiran',
@@ -470,8 +474,10 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
 
       return [
         row.student.nis,
-        row.student.name,
-        row.classItem.name,
+        row.student.nisn || '',
+        row.student.fullName || row.student.name,
+        row.student.parentName || '',
+        `${row.classItem.level} · Rombel ${row.classItem.rombel || row.classItem.name}`,
         row.classItem.homeroomTeacher,
         statusLabel,
         attendeeLabel,
@@ -523,17 +529,13 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
                 Rekapitulasi Kehadiran Guru
               </h1>
               <p className="text-sm text-stone-600 leading-relaxed">
-                Data kehadiran orang tua bersifat privat untuk guru dan panitia Sekolah Alam Anak
+                Data kehadiran wali murid bersifat privat untuk guru dan panitia Sekolah Alam Anak
                 Saleh. Silakan masuk menggunakan akun Google sekolah atau guru yang terdaftar.
               </p>
             </div>
           </div>
 
           <div className="border-t border-stone-200 pt-5 space-y-4">
-            <p className="text-xs text-stone-500">
-              Admin utama terdaftar:{' '}
-              <span className="font-mono-tabular text-stone-700">{ADMIN_EMAIL}</span>
-            </p>
             <button
               type="button"
               onClick={onSignIn}
@@ -606,7 +608,7 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 text-balance">
-            Rekapitulasi Kehadiran Orang Tua
+            Rekapitulasi Kehadiran Wali Murid
           </h1>
         </div>
 
@@ -714,7 +716,7 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
                   className="w-4 h-4 accent-emerald-800 rounded"
                 />
                 <span className="text-sm font-medium text-stone-800">
-                  Buka Form Kehadiran Orang Tua (QR Check-In)
+                  Buka Form Kehadiran Wali Murid (QR Check-In)
                 </span>
               </label>
             </div>
@@ -871,7 +873,9 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-stone-900 truncate">{item.cls.name}</p>
+                    <p className="text-sm font-bold text-stone-900 truncate">
+                      {item.cls.level} · Rombel {item.cls.rombel || item.cls.name}
+                    </p>
                     <p className="text-xs text-stone-500 truncate">{item.cls.homeroomTeacher}</p>
                   </div>
                   <span className="text-sm font-bold font-mono-tabular text-emerald-800 shrink-0">
@@ -915,7 +919,7 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
                 <option value="all">Semua Kelas ({roster.classes.length})</option>
                 {roster.classes.map((cls) => (
                   <option key={cls.id} value={cls.id}>
-                    {cls.name}
+                    {cls.level} · Rombel {cls.rombel || cls.name}
                   </option>
                 ))}
               </select>
@@ -952,8 +956,8 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Cari siswa, nama orang tua, HP..."
-                aria-label="Cari siswa, nama orang tua, atau nomor HP"
+                placeholder="Cari nama, NIS, NISN, wali murid..."
+                aria-label="Cari siswa berdasarkan nama, NIS, NISN, atau wali murid"
                 className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm text-stone-900 placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
               />
             </div>
@@ -998,13 +1002,16 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
                       className="hover:bg-stone-50/80 transition-colors"
                     >
                       <td className="py-3 px-4">
-                        <p className="font-semibold text-stone-900">{row.student.name}</p>
+                        <p className="font-semibold text-stone-900">
+                          {row.student.fullName || row.student.name}
+                        </p>
                         <p className="text-xs font-mono-tabular text-stone-500">
                           NIS {row.student.nis}
+                          {row.student.nisn ? ` · NISN ${row.student.nisn}` : ''}
                         </p>
                       </td>
                       <td className="py-3 px-4 text-xs font-medium text-stone-700 whitespace-nowrap">
-                        {row.classItem.name}
+                        {row.classItem.level} · Rombel {row.classItem.rombel || row.classItem.name}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
                         {!rec ? (

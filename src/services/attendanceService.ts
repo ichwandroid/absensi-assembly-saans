@@ -68,11 +68,67 @@ export async function fetchSchoolRoster(): Promise<SchoolRoster> {
   if (!response.ok) {
     throw new Error('Gagal memuat data kelas dan siswa dari file JSON.');
   }
-  const data = (await response.json()) as SchoolRoster;
+  const data = (await response.json()) as {
+    schoolName: string;
+    schoolShortName: string;
+    academicYear: string;
+    defaultAssembly: DefaultAssemblyInfo;
+    classes: Array<{
+      id: string;
+      name?: string;
+      level?: string;
+      kelas?: string;
+      rombel?: string;
+      homeroomTeacher?: string;
+      students: Array<{
+        id: string;
+        name?: string;
+        fullName?: string;
+        namaLengkap?: string;
+        nis: string;
+        nisn?: string;
+        parentName?: string;
+        namaOrangTua?: string;
+        namaWaliMurid?: string;
+        mamaName?: string;
+        mamaPhone?: string;
+        papaName?: string;
+        papaPhone?: string;
+      }>;
+    }>;
+  };
   if (!data || !Array.isArray(data.classes)) {
     throw new Error('Format file JSON data siswa tidak valid.');
   }
-  return data;
+  return {
+    schoolName: data.schoolName,
+    schoolShortName: data.schoolShortName,
+    academicYear: data.academicYear,
+    defaultAssembly: data.defaultAssembly,
+    classes: data.classes.map((cls) => ({
+      id: cls.id,
+      name: cls.name || cls.rombel || cls.kelas || '',
+      level: cls.level || cls.kelas || '',
+      rombel: cls.rombel,
+      homeroomTeacher: cls.homeroomTeacher || '',
+      students: cls.students.map((student) => {
+        const parentName =
+          student.parentName || student.namaWaliMurid || student.namaOrangTua || student.mamaName;
+        return {
+          id: student.id,
+          name: student.fullName || student.namaLengkap || student.name || '',
+          fullName: student.fullName || student.namaLengkap || student.name,
+          nis: student.nis,
+          nisn: student.nisn,
+          parentName,
+          mamaName: parentName,
+          mamaPhone: student.mamaPhone,
+          papaName: student.papaName,
+          papaPhone: student.papaPhone,
+        };
+      }),
+    })),
+  };
 }
 
 export async function getAssemblyConfig(

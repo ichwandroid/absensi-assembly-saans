@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { BarChart3, ClipboardCheck, LogIn, LogOut, QrCode } from 'lucide-react';
+import { BarChart3, LogIn, LogOut, QrCode } from 'lucide-react';
 import { auth, googleProvider } from './firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ParentCheckInForm } from './components/ParentCheckInForm';
@@ -10,19 +10,30 @@ import { fetchSchoolRoster, getAssemblyConfig } from './services/attendanceServi
 import type { AssemblyConfig, SchoolRoster } from './types/attendance';
 
 type ActiveView = 'form' | 'recap' | 'qr';
+type RouteState = { isAdmin: boolean; view: ActiveView; classId?: string };
 
-function getInitialRouteState(): { view: ActiveView; classId?: string } {
+function getInitialRouteState(): RouteState {
   const params = new URLSearchParams(window.location.search);
   const viewParam = params.get('tab');
   const classId = params.get('kelas') || undefined;
-  if (viewParam === 'recap' || viewParam === 'qr' || viewParam === 'form') {
-    return { view: viewParam, classId };
+  const isAdmin =
+    window.location.pathname === '/admin' ||
+    window.location.pathname.startsWith('/admin/') ||
+    viewParam === 'recap' ||
+    viewParam === 'qr';
+
+  if (!isAdmin) {
+    return { isAdmin: false, view: 'form', classId };
   }
-  return { view: 'form', classId };
+  if (viewParam === 'recap' || viewParam === 'qr' || viewParam === 'form') {
+    return { isAdmin: true, view: viewParam === 'form' ? 'recap' : viewParam, classId };
+  }
+  return { isAdmin: true, view: 'recap', classId };
 }
 
 function AppShell() {
   const initial = getInitialRouteState();
+  const [isAdminRoute, setIsAdminRoute] = useState(initial.isAdmin);
   const [activeView, setActiveView] = useState<ActiveView>(initial.view);
   const [initialClassId] = useState<string | undefined>(initial.classId);
 
@@ -42,6 +53,28 @@ function AppShell() {
     });
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const route = getInitialRouteState();
+      setIsAdminRoute(route.isAdmin);
+      setActiveView(route.view);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (!initial.isAdmin) return;
+    const url = new URL(window.location.href);
+    if (url.pathname !== '/admin') {
+      url.pathname = '/admin';
+      if (!url.searchParams.get('tab')) {
+        url.searchParams.set('tab', initial.view === 'qr' ? 'qr' : 'recap');
+      }
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, [initial.isAdmin, initial.view]);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,8 +113,12 @@ function AppShell() {
     setActiveView(view);
     const url = new URL(window.location.href);
     if (view === 'form') {
+      setIsAdminRoute(false);
+      url.pathname = '/';
       url.searchParams.delete('tab');
     } else {
+      setIsAdminRoute(true);
+      url.pathname = '/admin';
       url.searchParams.set('tab', view);
     }
     window.history.replaceState({}, '', url.toString());
@@ -125,48 +162,43 @@ function AppShell() {
           </a>
 
           {/* Zone 2: Concise single-line navigation links */}
-          <nav
-            aria-label="Navigasi Utama"
-            className="hidden md:flex items-center gap-6 text-sm font-medium"
-          >
-            <button
-              type="button"
-              onClick={() => handleNavigate('form')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'form'
-                  ? 'border-emerald-800 text-stone-900 font-semibold'
-                  : 'border-transparent text-stone-600 hover:text-stone-900'
-              }`}
+          {isAdminRoute ? (
+            <nav
+              aria-label="Navigasi Admin"
+              className="hidden md:flex items-center gap-6 text-sm font-medium"
             >
-              Form Kehadiran
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavigate('recap')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'recap'
-                  ? 'border-emerald-800 text-stone-900 font-semibold'
-                  : 'border-transparent text-stone-600 hover:text-stone-900'
-              }`}
-            >
-              Rekap Guru
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavigate('qr')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'qr'
-                  ? 'border-emerald-800 text-stone-900 font-semibold'
-                  : 'border-transparent text-stone-600 hover:text-stone-900'
-              }`}
-            >
-              Kode QR
-            </button>
-          </nav>
+              <button
+                type="button"
+                onClick={() => handleNavigate('recap')}
+                className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                  activeView === 'recap'
+                    ? 'border-emerald-800 text-stone-900 font-semibold'
+                    : 'border-transparent text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                Rekap Guru
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('qr')}
+                className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                  activeView === 'qr'
+                    ? 'border-emerald-800 text-stone-900 font-semibold'
+                    : 'border-transparent text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                Kode QR
+              </button>
+            </nav>
+          ) : (
+            <nav aria-label="Halaman Wali Murid" className="hidden md:flex items-center">
+              <span className="text-sm font-medium text-stone-500">Presensi Wali Murid</span>
+            </nav>
+          )}
 
           {/* Zone 3: Single primary action */}
           <div className="flex items-center shrink-0">
-            {user ? (
+            {isAdminRoute && user ? (
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -175,7 +207,7 @@ function AppShell() {
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Keluar</span>
               </button>
-            ) : (
+            ) : isAdminRoute ? (
               <button
                 type="button"
                 onClick={() => {
@@ -187,13 +219,25 @@ function AppShell() {
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Masuk Guru</span>
               </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleNavigate('recap')}
+                className="min-h-[38px] px-4 py-1.5 rounded-lg border border-emerald-800 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition-colors whitespace-nowrap shrink-0"
+              >
+                Masuk Admin
+              </button>
             )}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 pb-24 md:pb-12">
+      <main
+        className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 ${
+          isAdminRoute ? 'pb-24 md:pb-12' : 'pb-12'
+        }`}
+      >
         {authError && (
           <div
             role="alert"
@@ -256,48 +300,38 @@ function AppShell() {
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between text-xs text-stone-500">
           <span>
             <span className="font-saans text-sm text-emerald-800 mr-1.5">SAANS</span>
-            Sekolah Alam Anak Saleh · Presensi Orang Tua Assembly
+            Sekolah Alam Anak Saleh · Presensi Wali Murid Assembly
           </span>
-          <span>Sumber data siswa: /data/students.json</span>
         </div>
       </footer>
+      {isAdminRoute && (
+        <nav
+          aria-label="Navigasi Admin Mobile"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-12 bg-white/95 backdrop-blur-sm border-t border-stone-200 grid grid-cols-2 no-print"
+        >
+          <button
+            type="button"
+            onClick={() => handleNavigate('recap')}
+            className={`flex items-center justify-center gap-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+              activeView === 'recap' ? 'text-emerald-800 font-semibold' : 'text-stone-500'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" />
+            <span>Rekap</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNavigate('qr')}
+            className={`flex items-center justify-center gap-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+              activeView === 'qr' ? 'text-emerald-800 font-semibold' : 'text-stone-500'
+            }`}
+          >
+            <QrCode className="w-4 h-4" />
+            <span>Kode QR</span>
+          </button>
+        </nav>
+      )}
 
-      {/* Mobile Compact Bottom Tab Bar (combined top + bottom <= 104px, within 15% sticky cap) */}
-      <nav
-        aria-label="Navigasi Mobile"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-12 bg-white/95 backdrop-blur-sm border-t border-stone-200 grid grid-cols-3 no-print"
-      >
-        <button
-          type="button"
-          onClick={() => handleNavigate('form')}
-          className={`flex items-center justify-center gap-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-            activeView === 'form' ? 'text-emerald-800 font-semibold' : 'text-stone-500'
-          }`}
-        >
-          <ClipboardCheck className="w-4 h-4" />
-          <span>Form</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleNavigate('recap')}
-          className={`flex items-center justify-center gap-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-            activeView === 'recap' ? 'text-emerald-800 font-semibold' : 'text-stone-500'
-          }`}
-        >
-          <BarChart3 className="w-4 h-4" />
-          <span>Rekap</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleNavigate('qr')}
-          className={`flex items-center justify-center gap-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-            activeView === 'qr' ? 'text-emerald-800 font-semibold' : 'text-stone-500'
-          }`}
-        >
-          <QrCode className="w-4 h-4" />
-          <span>Kode QR</span>
-        </button>
-      </nav>
     </div>
   );
 }
