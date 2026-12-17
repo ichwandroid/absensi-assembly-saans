@@ -17,7 +17,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  ADMIN_EMAIL,
   BLUEPRINT_LIMITS,
   PHONE_PATTERN,
   approveTeacherRequest,
@@ -567,8 +566,8 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 space-y-1">
               <p className="font-semibold">Permintaan Akses Menunggu Persetujuan</p>
               <p className="text-xs text-amber-800">
-                Silakan hubungi operator sekolah ({ADMIN_EMAIL}) untuk menyetujui permintaan Anda
-                di panel Kelola Akses Guru.
+                Silakan hubungi operator sekolah untuk menyetujui permintaan Anda di panel Kelola
+                Akses Guru.
               </p>
             </div>
           ) : (
@@ -775,7 +774,7 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
               </p>
               {teachers.length === 0 ? (
                 <p className="text-xs text-stone-500 py-3">
-                  Belum ada akun guru tambahan selain admin utama ({ADMIN_EMAIL}).
+                  Belum ada akun guru tambahan selain admin utama.
                 </p>
               ) : (
                 <div className="divide-y divide-stone-200 border border-stone-200 rounded-xl max-h-48 overflow-y-auto">
