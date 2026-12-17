@@ -4,8 +4,8 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
+  ExternalLink,
   Phone,
-  RotateCcw,
   Search,
   UserCheck,
   Users,
@@ -372,14 +372,48 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-emerald-800 text-white text-sm font-semibold hover:bg-emerald-900 active:scale-[0.99] transition-all flex items-center justify-center gap-2 whitespace-nowrap"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>Catat Kehadiran Siswa Lain</span>
-          </button>
+          <div className="rounded-2xl border border-stone-200 bg-stone-50 px-5 py-6 text-center space-y-4">
+            <div className="space-y-1.5">
+              <h2 className="text-base font-bold text-stone-900">
+                Bagaimana pengalaman Anda?
+              </h2>
+              <p className="text-sm text-stone-600">
+                Ulasan Anda membantu kami meningkatkan layanan sekolah.
+              </p>
+            </div>
+            <a
+              href="https://search.google.com/local/writereview?placeid=ChIJNcf0gf-DeC4RZjMS4w29dSI"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Beri ulasan di Google, opsional"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-xl border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-800 shadow-xs transition-colors hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 active:scale-[0.99]"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 48 48"
+                className="h-5 w-5 shrink-0"
+              >
+                <path
+                  fill="#4285F4"
+                  d="M48 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h13.47c-.6 3.05-2.27 5.63-4.74 7.36l7.65 5.94C44.83 37.82 48 31.7 48 24.55z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M24 49c6.48 0 11.93-2.15 15.9-5.84l-7.65-5.94c-2.13 1.43-4.85 2.28-8.25 2.28-6.33 0-11.7-4.28-13.62-10.05l-7.9 6.1C6.42 43.86 14.51 49 24 49z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M10.38 29.16A14.96 14.96 0 0 1 9.6 24c0-1.79.31-3.52.86-5.16l-7.9-6.1A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.74l7.82-5.58z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                />
+              </svg>
+              <span>Beri ulasan di Google</span>
+              <ExternalLink aria-hidden="true" className="w-4 h-4 text-stone-500" />
+            </a>
+          </div>
         </div>
       </section>
     );
