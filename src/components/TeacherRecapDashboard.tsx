@@ -199,8 +199,19 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
 
   const allMergedRows: MergedStudentRow[] = useMemo(() => {
     const rows: MergedStudentRow[] = [];
-    for (const cls of roster.classes) {
-      for (const student of cls.students) {
+    const sortedClasses = [...roster.classes].sort((a, b) => {
+      const levelA = Number.parseInt(a.level.match(/\d+/)?.[0] || '0', 10);
+      const levelB = Number.parseInt(b.level.match(/\d+/)?.[0] || '0', 10);
+      if (levelA !== levelB) return levelA - levelB;
+      return (a.rombel || a.name).localeCompare(b.rombel || b.name, 'id');
+    });
+    for (const cls of sortedClasses) {
+      const sortedStudents = [...cls.students].sort((a, b) =>
+        (a.fullName || a.name).localeCompare(b.fullName || b.name, 'id', {
+          sensitivity: 'base',
+        })
+      );
+      for (const student of sortedStudents) {
         rows.push({
           classItem: cls,
           student,
@@ -229,7 +240,13 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
   }, [allMergedRows]);
 
   const classSummaries = useMemo(() => {
-    return roster.classes.map((cls) => {
+    const sortedClasses = [...roster.classes].sort((a, b) => {
+      const levelA = Number.parseInt(a.level.match(/\d+/)?.[0] || '0', 10);
+      const levelB = Number.parseInt(b.level.match(/\d+/)?.[0] || '0', 10);
+      if (levelA !== levelB) return levelA - levelB;
+      return (a.rombel || a.name).localeCompare(b.rombel || b.name, 'id');
+    });
+    return sortedClasses.map((cls) => {
       let mama = 0;
       let papa = 0;
       let diwakilkan = 0;
@@ -916,9 +933,9 @@ export const TeacherRecapDashboard: React.FC<TeacherRecapDashboardProps> = ({
                 className="min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-700"
               >
                 <option value="all">Semua Kelas ({roster.classes.length})</option>
-                {roster.classes.map((cls) => (
-                  <option key={cls.id} value={cls.id}>
-                    {cls.level} · Rombel {cls.rombel || cls.name}
+                {classSummaries.map((item) => (
+                  <option key={item.cls.id} value={item.cls.id}>
+                    {item.cls.level} · Rombel {item.cls.rombel || item.cls.name}
                   </option>
                 ))}
               </select>

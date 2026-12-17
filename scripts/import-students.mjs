@@ -140,7 +140,19 @@ for (let level = 1; level <= 6; level += 1) {
 
 const output = {
   ...existing,
-  classes: Array.from(classes.values()),
+  classes: Array.from(classes.values()).sort((a, b) => {
+    const levelA = Number.parseInt(String(a.level).match(/([1-6])/)?.[1] || '0', 10);
+    const levelB = Number.parseInt(String(b.level).match(/([1-6])/)?.[1] || '0', 10);
+    if (levelA !== levelB) return levelA - levelB;
+    return String(a.rombel || a.name).localeCompare(String(b.rombel || b.name), 'id');
+  }).map((cls) => ({
+    ...cls,
+    students: [...cls.students].sort((a, b) =>
+      String(a.fullName || a.name).localeCompare(String(b.fullName || b.name), 'id', {
+        sensitivity: 'base',
+      })
+    ),
+  })),
 };
 
 if (checkOnly) {

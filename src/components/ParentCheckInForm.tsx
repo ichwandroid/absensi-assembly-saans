@@ -151,10 +151,17 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
   }, [initialClassId, roster.classes]);
 
   const availableRombels = useMemo(() => {
-    if (!initialLevel) return roster.classes;
-    return roster.classes.filter((cls) => {
+    const filtered = initialLevel
+      ? roster.classes.filter((cls) => {
       const level = cls.level.match(/\d+/)?.[0] || '';
       return level === initialLevel;
+      })
+      : [...roster.classes];
+    return filtered.sort((a, b) => {
+      const levelA = Number.parseInt(a.level.match(/\d+/)?.[0] || '0', 10);
+      const levelB = Number.parseInt(b.level.match(/\d+/)?.[0] || '0', 10);
+      if (levelA !== levelB) return levelA - levelB;
+      return (a.rombel || a.name).localeCompare(b.rombel || b.name, 'id');
     });
   }, [initialLevel, roster.classes]);
 
@@ -166,7 +173,13 @@ export const ParentCheckInForm: React.FC<ParentCheckInFormProps> = ({
   const filteredStudents: Student[] = useMemo(() => {
     if (!selectedClass) return [];
     const q = studentQuery.trim().toLowerCase();
-    if (!q) return selectedClass.students;
+    if (!q) {
+      return [...selectedClass.students].sort((a, b) =>
+        (a.fullName || a.name).localeCompare(b.fullName || b.name, 'id', {
+          sensitivity: 'base',
+        })
+      );
+    }
     return selectedClass.students.filter(
       (s) =>
         (s.fullName || s.name).toLowerCase().includes(q) ||
